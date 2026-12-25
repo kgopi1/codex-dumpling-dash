@@ -1,0 +1,10 @@
+# Python bytecode and test cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local virtual environment
+.venv/
+
+# Runtime order data is local and is created as needed
+/data/orders.json
