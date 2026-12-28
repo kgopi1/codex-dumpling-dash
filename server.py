@@ -67,7 +67,7 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     print(f"{config.TRUCK_NAME} is open at http://localhost:{config.PORT}")
     print("Press Ctrl+C to close the truck.")
-    server = ThreadingHTTPServer(("127.0.0.1", config.PORT), Handler)
+    server = ThreadingHTTPServer(("0.0.0.0", config.PORT), Handler)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

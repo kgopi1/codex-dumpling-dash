@@ -255,3 +255,51 @@ h1, h2, h3 { font-family: "Fraunces", Georgia, serif; margin: 0; }
 .ticket header { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
 .ticket-name { font-family: "Fraunces", Georgia, serif; font-size: 20px; margin: 6px 0; }
 .ticket ul { margin: 0; padding-left: 18px; }
+
+/* Keep the desktop layout above tablet widths; adapt the shared pages below it. */
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .layout > section { grid-row: 2; }
+  .cart { grid-row: 1; position: static; }
+  .menu-grid { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .kitchen main { padding: 24px; }
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .brand { min-width: 0; }
+  .brand > div { min-width: 0; }
+  .site-header h1 { font-size: 24px; }
+  .staff-link { align-self: flex-start; }
+
+  .promo { padding: 10px 12px; }
+
+  .layout { gap: 18px; padding: 18px 14px; }
+  .menu-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cart { padding: 18px; }
+  .cart-lines li {
+    grid-template-columns: minmax(0, 1fr) 48px 64px 24px;
+    gap: 6px;
+  }
+  .line-name { min-width: 0; overflow-wrap: anywhere; }
+
+  .receipt-wrap { margin: 20px auto; padding-right: 14px; padding-left: 14px; }
+  .receipt { padding: 20px; overflow-wrap: anywhere; }
+  .receipt h2 { font-size: 24px; }
+
+  .kitchen main { padding: 18px 14px; }
+  .tickets { grid-template-columns: minmax(0, 1fr); }
+  .ticket { min-width: 0; overflow-wrap: anywhere; }
+  .ticket header { flex-wrap: wrap; gap: 6px 12px; }
+}
