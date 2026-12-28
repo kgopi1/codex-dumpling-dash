@@ -3,7 +3,7 @@ import json
 import time
 from pathlib import Path
 
-from pricing import quote_order
+from pricing import quote_order as price_order
 
 DATA_DIR = Path(__file__).parent / "data"
 MENU_FILE = DATA_DIR / "menu.json"
@@ -27,6 +27,16 @@ def _load_orders():
 def _save_orders(orders):
     with open(ORDERS_FILE, "w", encoding="utf-8") as f:
         json.dump(orders, f, indent=2)
+
+
+def quote_order(lines, menu=None):
+    """Validate quantities and price a cart using the shared server rules."""
+    for line in lines:
+        qty = line.get("qty") if isinstance(line, dict) else None
+        if type(qty) is not int or not 1 <= qty <= 50:
+            raise ValueError("Quantity must be a whole number from 1 to 50.")
+
+    return price_order(lines, menu if menu is not None else load_menu())
 
 
 def place_order(customer, lines):

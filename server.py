@@ -8,8 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import config
-from pricing import quote_order
-from store import all_orders, get_order, load_menu, place_order
+from store import all_orders, get_order, load_menu, place_order, quote_order
 
 PUBLIC_DIR = Path(__file__).parent / "public"
 
@@ -52,7 +51,11 @@ class Handler(SimpleHTTPRequestHandler):
         data = self._read_json()
 
         if path == "/api/quote":
-            return self._send_json(quote_order(data["lines"], load_menu()))
+            try:
+                quote = quote_order(data["lines"])
+            except ValueError as err:
+                return self._send_json({"error": str(err)}, 400)
+            return self._send_json(quote)
 
         if path == "/api/orders":
             try:

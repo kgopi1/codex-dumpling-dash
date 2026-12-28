@@ -58,12 +58,9 @@ function addToCart(id) {
 }
 
 function setQuantity(id, value) {
-  const qty = parseInt(value, 10);
-  if (!qty) {
-    delete cart[id];
-  } else {
-    cart[id] = qty;
-  }
+  const qty = Number(value);
+  if (!Number.isInteger(qty) || qty < 1 || qty > 50) return renderCart();
+  cart[id] = qty;
   renderCart();
 }
 
@@ -115,7 +112,7 @@ function renderCart() {
     const li = document.createElement("li");
     li.innerHTML = `
       <span class="line-name">${item.name}</span>
-      <input class="qty" type="number" value="${cart[id]}" data-id="${id}" aria-label="Quantity of ${item.name}">
+      <input class="qty" type="number" min="1" max="50" step="1" value="${cart[id]}" data-id="${id}" aria-label="Quantity of ${item.name}">
       <span class="line-price">${money(item.price * cart[id])}</span>
       <button class="remove" data-id="${id}" aria-label="Remove ${item.name}">×</button>`;
     list.appendChild(li);
@@ -164,7 +161,10 @@ document.getElementById("cart-lines").addEventListener("change", (e) => {
 });
 
 document.getElementById("cart-lines").addEventListener("click", (e) => {
-  if (e.target.classList.contains("remove")) setQuantity(e.target.dataset.id, 0);
+  if (e.target.classList.contains("remove")) {
+    delete cart[e.target.dataset.id];
+    renderCart();
+  }
 });
 
 document.getElementById("checkout").addEventListener("click", checkout);
