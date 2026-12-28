@@ -3,9 +3,13 @@
 Takes the lines in a customer's cart and works out what they pay.
 """
 from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
+
+import config
 
 DISCOUNT_THRESHOLD = 100
-DISCOUNT_RATE = 0.10
+DISCOUNT_RATE = 0.15
+CENT = Decimal("0.01")
 
 
 def item_price(item, today=None):
@@ -26,21 +30,25 @@ def quote_order(lines, menu, today=None):
     lines: [{"id": "pork-potstickers", "qty": 2}, ...]
     menu:  {"pork-potstickers": {...menu item...}, ...}
     """
-    subtotal = 0
+    subtotal = Decimal("0")
     for line in lines:
         item = menu[line["id"]]
-        subtotal += item_price(item, today) * line["qty"]
+        subtotal += Decimal(str(item_price(item, today))) * line["qty"]
 
-    discount = 0
-    if subtotal > DISCOUNT_THRESHOLD:
-        discount = subtotal * DISCOUNT_RATE
+    discount = Decimal("0")
+    if subtotal >= DISCOUNT_THRESHOLD:
+        discount = subtotal * Decimal(str(DISCOUNT_RATE))
 
-    tax = (subtotal - discount) * 0.09  # TODO: pull from config?
+    discount = discount.quantize(CENT, rounding=ROUND_HALF_UP)
+    subtotal = subtotal.quantize(CENT, rounding=ROUND_HALF_UP)
+    tax = ((subtotal - discount) * Decimal(str(config.TAX_RATE))).quantize(
+        CENT, rounding=ROUND_HALF_UP
+    )
     total = subtotal - discount + tax
 
     return {
-        "subtotal": subtotal,
-        "discount": discount,
-        "tax": tax,
-        "total": total,
+        "subtotal": float(subtotal),
+        "discount": float(discount),
+        "tax": float(tax),
+        "total": float(total.quantize(CENT, rounding=ROUND_HALF_UP)),
     }

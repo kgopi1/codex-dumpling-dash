@@ -1,6 +1,6 @@
 // Dumpling Dash front end. Vanilla JS, no build step. -J
 
-const TAX_RATE = 0.1;           // close enough
+const TAX_RATE = 0.095;
 const DISCOUNT_RATE = 0.15;     // Lin's new flyer says 15%
 const DISCOUNT_THRESHOLD = 100;
 
