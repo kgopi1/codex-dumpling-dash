@@ -24,7 +24,7 @@ then open http://localhost:5000 and you're good. no installs, it's all standard 
 - **discount** is 15% on orders of $100 or more, matches Lin's flyer. updated everywhere back in august.
 - **sold out** items are handled end to end. Lin just flips the flag in the menu file and the site greys them out and blocks ordering.
 - **tests**: all passing ✅ run `pytest`
-- `legacy_pricing.py` is old, probably safe to delete? not 100% sure nothing uses it
+- current tax and discount settings are in `config.py`; the cart gets totals from `/api/quote`
 
 ## stuff I didn't get to
 

@@ -1,11 +1,8 @@
 // Dumpling Dash front end. Vanilla JS, no build step. -J
 
-const TAX_RATE = 0.095;
-const DISCOUNT_RATE = 0.15;     // Lin's new flyer says 15%
-const DISCOUNT_THRESHOLD = 100;
-
 let menu = [];
 const cart = {}; // item id -> quantity
+let quoteRequestId = 0;
 
 function money(amount) {
   return "$" + amount.toFixed(2);
@@ -70,16 +67,41 @@ function setQuantity(id, value) {
   renderCart();
 }
 
-// TODO: ask the server via /api/quote instead? Truck wifi is slow though. -J
-function estimate() {
-  let subtotal = 0;
-  for (const [id, qty] of Object.entries(cart)) {
-    const item = menu.find((m) => m.id === id);
-    subtotal += item.price * qty;
+function showTotals(quote) {
+  document.getElementById("subtotal").textContent = money(quote.subtotal);
+  document.getElementById("discount").textContent = "−" + money(quote.discount);
+  document.getElementById("tax").textContent = money(quote.tax);
+  document.getElementById("total").textContent = money(quote.total);
+}
+
+async function updateQuote(lines) {
+  const requestId = ++quoteRequestId;
+  const checkoutButton = document.getElementById("checkout");
+  const error = document.getElementById("error");
+  checkoutButton.disabled = true;
+  error.textContent = "";
+
+  if (lines.length === 0) {
+    showTotals({ subtotal: 0, discount: 0, tax: 0, total: 0 });
+    return;
   }
-  const discount = subtotal >= DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0;
-  const tax = (subtotal - discount) * TAX_RATE;
-  return { subtotal, discount, tax, total: subtotal - discount + tax };
+
+  try {
+    const res = await fetch("/api/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lines }),
+    });
+    const quote = await res.json();
+    if (!res.ok) throw new Error(quote.error || "Could not calculate your order.");
+    if (requestId !== quoteRequestId) return;
+
+    showTotals(quote);
+    checkoutButton.disabled = false;
+  } catch (err) {
+    if (requestId !== quoteRequestId) return;
+    error.textContent = err.message || "Could not calculate your order. Please try again.";
+  }
 }
 
 function renderCart() {
@@ -99,11 +121,8 @@ function renderCart() {
     list.appendChild(li);
   }
 
-  const q = estimate();
-  document.getElementById("subtotal").textContent = money(q.subtotal);
-  document.getElementById("discount").textContent = "−" + money(q.discount);
-  document.getElementById("tax").textContent = money(q.tax);
-  document.getElementById("total").textContent = money(q.total);
+  const lines = ids.map((id) => ({ id, qty: cart[id] }));
+  updateQuote(lines);
 }
 
 async function checkout() {

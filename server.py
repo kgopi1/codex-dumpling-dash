@@ -51,8 +51,6 @@ class Handler(SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         data = self._read_json()
 
-        # Built this so the front end could ask the server for totals.
-        # Never got round to wiring it up. -J
         if path == "/api/quote":
             return self._send_json(quote_order(data["lines"], load_menu()))
 

@@ -7,8 +7,6 @@ from decimal import Decimal, ROUND_HALF_UP
 
 import config
 
-DISCOUNT_THRESHOLD = 100
-DISCOUNT_RATE = 0.15
 CENT = Decimal("0.01")
 
 
@@ -36,8 +34,8 @@ def quote_order(lines, menu, today=None):
         subtotal += Decimal(str(item_price(item, today))) * line["qty"]
 
     discount = Decimal("0")
-    if subtotal >= DISCOUNT_THRESHOLD:
-        discount = subtotal * Decimal(str(DISCOUNT_RATE))
+    if subtotal >= config.DISCOUNT_THRESHOLD:
+        discount = subtotal * Decimal(str(config.DISCOUNT_RATE))
 
     discount = discount.quantize(CENT, rounding=ROUND_HALF_UP)
     subtotal = subtotal.quantize(CENT, rounding=ROUND_HALF_UP)
