@@ -12,6 +12,7 @@
 - Before fixing a pricing bug, write a test that fails because of the bug.
 - Fix the code, not the test. Never change an expected value to make a test pass.
 - Tests must never write to `data/orders.json`. Point the store at a temporary file.
+- Use local python virtual environment(.venv) configured in the directory for running the code. 
 
 ## Definition of done
 - The diff touches only the files the task needs.
