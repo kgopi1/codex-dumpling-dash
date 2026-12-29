@@ -1,5 +1,8 @@
 """Menu and order storage. Plain JSON files in data/ -- the truck doesn't need a database."""
 import json
+import os
+import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -8,6 +11,7 @@ from pricing import quote_order as price_order
 DATA_DIR = Path(__file__).parent / "data"
 MENU_FILE = DATA_DIR / "menu.json"
 ORDERS_FILE = DATA_DIR / "orders.json"
+_orders_lock = threading.Lock()
 
 
 def load_menu():
@@ -25,8 +29,19 @@ def _load_orders():
 
 
 def _save_orders(orders):
-    with open(ORDERS_FILE, "w", encoding="utf-8") as f:
-        json.dump(orders, f, indent=2)
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=ORDERS_FILE.parent, delete=False
+        ) as f:
+            temp_path = Path(f.name)
+            json.dump(orders, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temp_path, ORDERS_FILE)
+    finally:
+        if temp_path is not None and temp_path.exists():
+            temp_path.unlink()
 
 
 def quote_order(lines, menu=None):
@@ -52,22 +67,30 @@ def place_order(customer, lines):
 
     quote = quote_order(lines, menu)
 
-    order_id = "DD-" + str(int(time.time()))
-    order = {
-        "id": order_id,
-        "customer": customer,
-        "items": [
-            {"id": line["id"], "name": menu[line["id"]]["name"], "qty": line["qty"]}
-            for line in lines
-        ],
-        **quote,
-        "placed_at": time.strftime("%H:%M:%S"),
-        "status": "new",
-    }
-
-    orders = _load_orders()
-    orders[order_id] = order
-    _save_orders(orders)
+    with _orders_lock:
+        orders = _load_orders()
+        existing_numbers = [
+            int(order_id[3:])
+            for order_id in orders
+            if order_id.startswith("DD-")
+            and order_id[3:].isdigit()
+            and len(order_id[3:]) <= 6
+        ]
+        order_number = max([1000, *existing_numbers]) + 1
+        order_id = f"DD-{order_number}"
+        order = {
+            "id": order_id,
+            "customer": customer,
+            "items": [
+                {"id": line["id"], "name": menu[line["id"]]["name"], "qty": line["qty"]}
+                for line in lines
+            ],
+            **quote,
+            "placed_at": time.strftime("%H:%M:%S"),
+            "status": "new",
+        }
+        orders[order_id] = order
+        _save_orders(orders)
     return order
 
 
