@@ -8,6 +8,12 @@ function money(amount) {
   return "$" + amount.toFixed(2);
 }
 
+function cartUnitPrice(item) {
+  const tuesdaySpecial =
+    new Date().getDay() === 2 && item.tags.includes("potsticker");
+  return item.price - (tuesdaySpecial ? 2 : 0);
+}
+
 async function loadMenu() {
   const res = await fetch("/api/menu");
   menu = await res.json();
@@ -113,7 +119,7 @@ function renderCart() {
     li.innerHTML = `
       <span class="line-name">${item.name}</span>
       <input class="qty" type="number" min="1" max="50" step="1" value="${cart[id]}" data-id="${id}" aria-label="Quantity of ${item.name}">
-      <span class="line-price">${money(item.price * cart[id])}</span>
+      <span class="line-price">${money(cartUnitPrice(item) * cart[id])}</span>
       <button class="remove" data-id="${id}" aria-label="Remove ${item.name}">×</button>`;
     list.appendChild(li);
   }

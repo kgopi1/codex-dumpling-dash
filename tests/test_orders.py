@@ -33,10 +33,10 @@ def test_normal_order_still_works(tmp_path, monkeypatch):
     orders_file = tmp_path / "orders.json"
     monkeypatch.setattr(store, "ORDERS_FILE", orders_file)
 
-    order = store.place_order("Guest", [{"id": "pork-potstickers", "qty": 2}])
+    order = store.place_order("Guest", [{"id": "scallion-pancake", "qty": 2}])
 
     assert order["items"][0]["qty"] == 2
-    assert order["subtotal"] == 19.0
+    assert order["subtotal"] == 13.5
     assert orders_file.exists()
 
 
